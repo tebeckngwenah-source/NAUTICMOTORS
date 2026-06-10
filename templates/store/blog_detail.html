@@ -1,0 +1,450 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ post.title }} | NauticMotors Blog{% endblock %}
+{% block meta_description %}{{ post.excerpt|truncatewords:25 }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Article content styling ── */
+  .article-content {
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--gray-700);
+    max-width: 720px;
+  }
+
+  .article-content h2 {
+    font-size: clamp(20px, 2.5vw, 26px);
+    font-weight: 800;
+    color: var(--navy);
+    margin: 40px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gray-100);
+  }
+
+  .article-content h3 {
+    font-size: clamp(17px, 2vw, 20px);
+    font-weight: 700;
+    color: var(--navy);
+    margin: 30px 0 12px;
+  }
+
+  .article-content p {
+    margin-bottom: 20px;
+  }
+
+  .article-content ul,
+  .article-content ol {
+    margin: 0 0 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .article-content ul {
+    list-style: none;
+    margin-left: 0;
+  }
+
+  .article-content ul li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+  }
+
+  .article-content ul li::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+
+  .article-content ol {
+    list-style: decimal;
+  }
+
+  .article-content ol li {
+    padding: 4px 0;
+    padding-left: 6px;
+  }
+
+  .article-content strong {
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .article-content blockquote {
+    border-left: 4px solid var(--teal);
+    padding: 16px 20px;
+    background: var(--gray-50);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 24px 0;
+    font-style: italic;
+    color: var(--gray-600);
+  }
+
+  .article-content img {
+    border-radius: var(--radius);
+    margin: 28px 0;
+    max-width: 100%;
+    box-shadow: var(--shadow);
+  }
+
+  .article-content a {
+    color: var(--blue);
+    text-decoration: underline;
+    font-weight: 500;
+  }
+
+  .article-content a:hover {
+    color: var(--blue-hover);
+  }
+
+  .article-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .article-content table th {
+    background: var(--navy);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .article-content table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .article-content table tr:hover td {
+    background: var(--gray-50);
+  }
+
+  /* ── Share buttons ── */
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
+    text-decoration: none;
+    border: 1.5px solid;
+  }
+
+  .share-btn svg { width: 15px; height: 15px; }
+
+  .share-btn-twitter {
+    background: #e7f3fd;
+    color: #1da1f2;
+    border-color: #bde0fb;
+  }
+  .share-btn-twitter:hover {
+    background: #1da1f2;
+    color: white;
+  }
+
+  .share-btn-whatsapp {
+    background: #e8fdf0;
+    color: #25d366;
+    border-color: #b8f0d2;
+  }
+  .share-btn-whatsapp:hover {
+    background: #25d366;
+    color: white;
+  }
+
+  /* ── Sidebar ── */
+  .blog-sidebar {
+    position: sticky;
+    top: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sidebar-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-100);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .sidebar-card-header {
+    padding: 16px 20px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sidebar-card-body {
+    padding: 20px;
+  }
+
+  .recent-post-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gray-100);
+    align-items: flex-start;
+  }
+
+  .recent-post-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .recent-post-thumb {
+    width: 64px;
+    height: 52px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--gray-100);
+  }
+
+  .recent-post-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .recent-post-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+
+  .recent-post-title:hover {
+    color: var(--blue);
+  }
+
+  .recent-post-date {
+    font-size: 11px;
+    color: var(--gray-400);
+  }
+
+  @media (max-width: 1024px) {
+    .blog-detail-layout {
+      grid-template-columns: 1fr !important;
+    }
+    .blog-sidebar {
+      position: static;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════
+     BREADCRUMB
+═══════════════════════════════════ -->
+<div style="background:var(--gray-50);border-bottom:1px solid var(--gray-100);">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="{% url 'blog_list' %}">Blog & Tips</a>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-current">{{ post.title|truncatewords:6 }}</span>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     ARTICLE HERO
+═══════════════════════════════════ -->
+<div style="background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);padding:52px 0;">
+  <div class="container" style="max-width:900px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;">
+      <span class="blog-category-tag" style="display:inline-flex;align-items:center;gap:6px;background:rgba(13,148,136,0.2);border:1px solid rgba(13,148,136,0.3);color:var(--teal-light);font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:4px 12px;border-radius:9999px;">
+        📖 Article
+      </span>
+      <span style="font-size:13px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:5px;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:13px;height:13px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        {{ post.created_at|date:"F j, Y" }}
+      </span>
+    </div>
+
+    <h1 style="font-size:clamp(24px,4vw,44px);font-weight:900;color:white;line-height:1.2;margin-bottom:16px;">
+      {{ post.title }}
+    </h1>
+
+    <p style="font-size:17px;color:rgba(255,255,255,0.68);line-height:1.7;max-width:640px;">
+      {{ post.excerpt }}
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     ARTICLE CONTENT + SIDEBAR
+═══════════════════════════════════ -->
+<section style="padding:52px 0 72px;background:var(--gray-50);">
+  <div class="container">
+    <div class="blog-detail-layout" style="display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:start;max-width:1100px;margin:0 auto;">
+
+      <!-- ── Main article ── -->
+      <div>
+
+        <!-- Cover image -->
+        {% if post.cover_image %}
+        <div style="border-radius:var(--radius-lg);overflow:hidden;margin-bottom:36px;box-shadow:var(--shadow-lg);">
+          <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" style="width:100%;max-height:460px;object-fit:cover;" loading="eager" />
+        </div>
+        {% endif %}
+
+        <!-- Article card -->
+        <div style="background:white;border-radius:var(--radius-lg);border:1px solid var(--gray-100);box-shadow:var(--shadow-sm);padding:40px;">
+          <div class="article-content">
+            {{ post.content|linebreaks }}
+          </div>
+
+          <!-- Share section -->
+          <div style="margin-top:40px;padding-top:28px;border-top:2px solid var(--gray-100);">
+            <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-bottom:14px;">
+              Share this article
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}&url={{ request.build_absolute_uri }}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="share-btn share-btn-twitter">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.629 5.905-5.629zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                Share on X
+              </a>
+              <a href="https://wa.me/?text={{ post.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="share-btn share-btn-whatsapp">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                </svg>
+                Share on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Back + Browse nav -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:28px;flex-wrap:wrap;gap:12px;">
+          <a href="{% url 'blog_list' %}" class="btn btn-outline">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+            All Articles
+          </a>
+          <a href="{% url 'product_list' %}" class="btn btn-primary">
+            Browse Motors →
+          </a>
+        </div>
+
+      </div>
+
+      <!-- ── Sidebar ── -->
+      <aside class="blog-sidebar">
+
+        <!-- CTA card -->
+        <div style="background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:var(--radius-lg);padding:24px;color:white;text-align:center;">
+          <div style="font-size:36px;margin-bottom:12px;">⚓</div>
+          <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Ready to Buy?</h3>
+          <p style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:18px;">
+            Browse Europe's biggest selection of outboard motors.
+          </p>
+          <a href="{% url 'product_list' %}" class="btn btn-secondary btn-block" style="margin-bottom:10px;font-size:14px;">
+            View All Motors
+          </a>
+          <a href="https://wa.me/237683524844" target="_blank" class="btn btn-block" style="font-size:14px;background:#25d366;color:white;border-color:#25d366;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            Ask on WhatsApp
+          </a>
+        </div>
+
+        <!-- Recent posts -->
+        {% if recent_posts %}
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:15px;height:15px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z"/>
+            </svg>
+            More Articles
+          </div>
+          <div class="sidebar-card-body" style="padding:16px 20px;">
+            {% for recent in recent_posts %}
+            <div class="recent-post-item">
+              <div class="recent-post-thumb">
+                {% if recent.cover_image %}
+                  <img src="{{ recent.cover_image.url }}" alt="{{ recent.title }}" loading="lazy" />
+                {% else %}
+                  <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--gray-200);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--gray-400)" style="width:20px;height:20px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z"/></svg>
+                  </div>
+                {% endif %}
+              </div>
+              <div style="flex:1;">
+                <a href="{{ recent.get_absolute_url }}" class="recent-post-title" style="display:block;color:var(--navy);font-weight:600;font-size:13px;line-height:1.4;margin-bottom:4px;text-decoration:none;">
+                  {{ recent.title|truncatewords:8 }}
+                </a>
+                <div class="recent-post-date">{{ recent.created_at|date:"M j, Y" }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick links -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>
+            Quick Links
+          </div>
+          <div class="sidebar-card-body" style="padding:14px 20px;display:flex;flex-direction:column;gap:8px;">
+            <a href="{% url 'product_list' %}?condition=new" style="font-size:13px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--gray-100);">
+              <span class="badge badge-new" style="font-size:10px;">NEW</span> New Motors
+            </a>
+            <a href="{% url 'product_list' %}?condition=used" style="font-size:13px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--gray-100);">
+              <span class="badge badge-used" style="font-size:10px;">USED</span> Used Motors
+            </a>
+            <a href="{% url 'product_list' %}?steering=tiller" style="font-size:13px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--gray-100);">
+              🎮 Tiller Handle Motors
+            </a>
+            <a href="{% url 'product_list' %}?steering=remote" style="font-size:13px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--gray-100);">
+              🚢 Remote Control Motors
+            </a>
+            <a href="{% url 'contact' %}" style="font-size:13px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px;padding:6px 0;">
+              ✉️ Contact an Expert
+            </a>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,1140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} – {{ product.brand.name }} {{ product.horsepower }}HP | NauticMotors{% endblock %}
+
+{% block meta_description %}Buy the {{ product.name }} outboard motor. {{ product.horsepower }}HP, {{ product.get_shaft_length_display }}, {{ product.get_steering_display }}. {{ product.warranty_text }}. Fast delivery across Europe.{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Gallery ── */
+  .gallery-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: sticky;
+    top: 90px;
+  }
+
+  .gallery-main {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--gray-100);
+    aspect-ratio: 4/3;
+    cursor: zoom-in;
+    border: 1px solid var(--gray-200);
+  }
+
+  .gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .gallery-main:hover img {
+    transform: scale(1.04);
+  }
+
+  .gallery-badge-wrap {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 2;
+  }
+
+  .gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .gallery-thumb {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid var(--gray-200);
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--gray-100);
+  }
+
+  .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+
+  .gallery-thumb:hover,
+  .gallery-thumb.active {
+    border-color: var(--blue);
+    transform: scale(1.05);
+  }
+
+  .gallery-thumb:hover img,
+  .gallery-thumb.active img {
+    transform: scale(1.1);
+  }
+
+  /* ── Specs table ── */
+  .specs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .specs-table tr {
+    border-bottom: 1px solid var(--gray-100);
+    transition: background 0.15s;
+  }
+
+  .specs-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .specs-table tr:hover {
+    background: var(--gray-50);
+  }
+
+  .specs-table td {
+    padding: 12px 16px;
+    vertical-align: middle;
+  }
+
+  .specs-table td:first-child {
+    font-weight: 600;
+    color: var(--gray-500);
+    width: 45%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .specs-table td:last-child {
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  /* ── Order form card ── */
+  .order-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--gray-100);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .order-card-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    padding: 24px 28px;
+    color: white;
+  }
+
+  .order-card-body {
+    padding: 28px;
+  }
+
+  .order-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .order-form-full {
+    grid-column: 1 / -1;
+  }
+
+  /* ── Price box ── */
+  .price-box {
+    background: var(--gray-50);
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Feature list ── */
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--gray-700);
+    line-height: 1.5;
+  }
+
+  .feature-icon {
+    width: 20px;
+    height: 20px;
+    background: rgba(13, 148, 136, 0.12);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .feature-icon svg {
+    width: 12px;
+    height: 12px;
+    color: var(--teal);
+  }
+
+  /* ── Tab system ── */
+  .tab-bar {
+    display: flex;
+    border-bottom: 2px solid var(--gray-100);
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-500);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+
+  .tab-btn.active,
+  .tab-btn:hover {
+    color: var(--blue);
+    border-bottom-color: var(--blue);
+  }
+
+  .tab-panel {
+    display: none;
+    padding: 28px 0;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* ── Lightbox ── */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .lightbox.open {
+    display: flex;
+  }
+
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: var(--radius);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    transition: var(--transition);
+  }
+
+  .lightbox-close:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* ── Related motors ── */
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1024px) {
+    .detail-layout {
+      grid-template-columns: 1fr !important;
+    }
+    .gallery-wrap {
+      position: static;
+    }
+    .related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .order-form-grid {
+      grid-template-columns: 1fr;
+    }
+    .gallery-thumbs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+    .gallery-thumbs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .order-card-body {
+      padding: 20px 16px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════
+     BREADCRUMB
+═══════════════════════════════════ -->
+<div style="background:var(--gray-50);border-bottom:1px solid var(--gray-100);">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="{% url 'product_list' %}">Motors</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="{% url 'product_list' %}?brand={{ product.brand.slug }}">{{ product.brand.name }}</a>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-current">{{ product.name }}</span>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MAIN DETAIL SECTION
+═══════════════════════════════════ -->
+<section style="padding: 40px 0 60px;">
+  <div class="container">
+    <div class="detail-layout" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;">
+
+      <!-- ── LEFT: Image Gallery ── -->
+      <div class="gallery-wrap">
+
+        <!-- Main image -->
+        <div class="gallery-main" id="galleryMain" onclick="openLightbox(this.querySelector('img').src)">
+          {% if primary_image %}
+            <img
+              src="{{ primary_image.image.url }}"
+              alt="{{ primary_image.alt_text|default:product.name }}"
+              id="mainProductImage"
+              loading="eager"
+            />
+          {% else %}
+            <div class="no-image-placeholder" style="height:100%;min-height:360px;">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" style="width:60px;height:60px;"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+              <span>No image available</span>
+            </div>
+          {% endif %}
+
+          <!-- Zoom hint -->
+          {% if primary_image %}
+          <div style="position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,0.5);color:white;padding:6px 10px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(4px);">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6"/></svg>
+            Click to zoom
+          </div>
+          {% endif %}
+
+          <!-- Badges overlay -->
+          <div class="gallery-badge-wrap">
+            {% if product.is_on_sale %}
+              <span class="badge badge-sale" style="font-size:14px;padding:6px 12px;">
+                SAVE {{ product.discount_percentage }}%
+              </span>
+            {% endif %}
+            {% if product.condition == 'new' %}
+              <span class="badge badge-new" style="font-size:13px;padding:5px 12px;">✓ NEW</span>
+            {% else %}
+              <span class="badge badge-used" style="font-size:13px;padding:5px 12px;">USED</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Thumbnails -->
+        {% if images.count > 1 %}
+        <div class="gallery-thumbs">
+          {% for image in images %}
+          <div
+            class="gallery-thumb {% if image == primary_image %}active{% endif %}"
+            data-full="{{ image.image.url }}"
+            onclick="switchImage('{{ image.image.url }}', '{{ image.alt_text|default:product.name }}', this)"
+            title="{{ image.alt_text|default:'View image' }}"
+          >
+            <img
+              src="{{ image.image.url }}"
+              alt="{{ image.alt_text|default:product.name }}"
+              loading="lazy"
+            />
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Quick spec strip below gallery -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--gray-200);border-radius:var(--radius);overflow:hidden;border:1px solid var(--gray-200);">
+          <div style="background:white;padding:14px;text-align:center;">
+            <div style="font-size:20px;font-weight:800;color:var(--navy);">{{ product.horsepower }}</div>
+            <div style="font-size:11px;color:var(--gray-400);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">HP</div>
+          </div>
+          <div style="background:white;padding:14px;text-align:center;">
+            <div style="font-size:14px;font-weight:800;color:var(--navy);">{{ product.get_condition_display }}</div>
+            <div style="font-size:11px;color:var(--gray-400);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Condition</div>
+          </div>
+          <div style="background:white;padding:14px;text-align:center;">
+            <div style="font-size:14px;font-weight:800;color:var(--navy);">{{ product.get_stroke_display }}</div>
+            <div style="font-size:11px;color:var(--gray-400);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Engine</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT: Product Info + Order Form ── -->
+      <div>
+
+        <!-- Brand + Title -->
+        <div style="margin-bottom:20px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+            <span style="font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--teal);">
+              {{ product.brand.name }}
+            </span>
+            {% if product.brand.is_official_dealer %}
+            <span style="background:rgba(13,148,136,0.1);color:var(--teal);border:1px solid rgba(13,148,136,0.3);font-size:11px;font-weight:700;padding:3px 8px;border-radius:9999px;">
+              ✓ Official Dealer
+            </span>
+            {% endif %}
+            {% if product.model_number %}
+            <span style="color:var(--gray-400);font-size:13px;">Model: {{ product.model_number }}</span>
+            {% endif %}
+          </div>
+
+          <h1 style="font-size:clamp(22px,3.5vw,34px);font-weight:900;color:var(--navy);line-height:1.2;margin-bottom:12px;">
+            {{ product.name }}
+          </h1>
+
+          <!-- Star rating -->
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+            <div style="display:flex;gap:2px;">
+              {% for i in "12345" %}
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#f59e0b" style="width:16px;height:16px;"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clip-rule="evenodd"/></svg>
+              {% endfor %}
+            </div>
+            <span style="font-size:13px;color:var(--gray-500);">9.8/10 · Customer Verified</span>
+          </div>
+
+          {% if product.short_description %}
+          <p style="font-size:15px;color:var(--gray-600);line-height:1.7;">
+            {{ product.short_description }}
+          </p>
+          {% endif %}
+        </div>
+
+        <!-- Price box -->
+        <div class="price-box">
+          <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-400);margin-bottom:2px;">
+                {% if product.is_on_sale %}Sale Price{% else %}Price{% endif %}
+              </div>
+              <div style="font-size:38px;font-weight:900;color:var(--navy);line-height:1;">
+                €{{ product.price }}
+              </div>
+            </div>
+            {% if product.is_on_sale and product.original_price %}
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <span style="font-size:18px;font-weight:500;color:var(--gray-400);text-decoration:line-through;">
+                €{{ product.original_price }}
+              </span>
+              <span style="background:var(--red);color:white;font-size:13px;font-weight:700;padding:3px 10px;border-radius:9999px;">
+                You save €{{ product.savings_amount }}
+              </span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Warranty badge -->
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="warranty-badge" style="padding:7px 14px;font-size:13px;">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+              {{ product.warranty_text }}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--green-dark);font-weight:600;">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>
+              Delivered in 2–5 working days
+            </div>
+          </div>
+        </div>
+
+        <!-- Key specs pills -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;">
+            ⚡ {{ product.horsepower }} HP
+          </span>
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;">
+            📏 {{ product.get_shaft_length_display }}
+          </span>
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;">
+            {% if product.steering == 'tiller' %}🎮{% else %}🚢{% endif %}
+            {{ product.get_steering_display }}
+          </span>
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;">
+            🔧 {{ product.get_starting_system_display }}
+          </span>
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;">
+            ⛽ {{ product.get_fuel_type_display }}
+          </span>
+          {% if product.has_power_trim %}
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;background:rgba(30,64,175,0.08);color:var(--blue);">
+            ✓ Power Trim
+          </span>
+          {% endif %}
+          {% if product.is_high_thrust %}
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;background:rgba(13,148,136,0.08);color:var(--teal);">
+            ✓ High Thrust
+          </span>
+          {% endif %}
+          {% if product.year %}
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;">
+            📅 Year: {{ product.year }}
+          </span>
+          {% endif %}
+          {% if product.hours_used %}
+          <span class="spec-pill" style="font-size:13px;padding:7px 14px;">
+            🔩 {{ product.hours_used }} hours used
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Features list (bullet points) -->
+        {% if product.features_list %}
+        <div style="margin-bottom:24px;">
+          <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--teal)" style="width:18px;height:18px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+            Key Features
+          </h3>
+          <div class="feature-list">
+            {% for feature in product.features_list %}
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+              </div>
+              {{ feature }}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- CTA Buttons -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+          <a href="#order" class="btn btn-secondary btn-lg" style="flex:1;min-width:160px;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:20px;height:20px;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/></svg>
+            Order This Motor
+          </a>
+          <a href="https://wa.me/237683524844?text=Hello!%20I%20am%20interested%20in%20the%20{{ product.name|urlencode }}%20(€{{ product.price }}).%20Can%20you%20give%20me%20more%20information%3F" target="_blank" class="btn btn-lg" style="flex:1;min-width:160px;background:#25d366;color:white;border-color:#25d366;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:20px;height:20px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            Ask on WhatsApp
+          </a>
+        </div>
+
+        <!-- Trust micro-badges -->
+        <div style="display:flex;gap:16px;flex-wrap:wrap;padding:16px;background:var(--gray-50);border-radius:var(--radius-sm);border:1px solid var(--gray-100);">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-600);font-weight:600;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--green-dark)" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+            Inspected & Ready
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-600);font-weight:600;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--blue)" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>
+            Fast Delivery
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-600);font-weight:600;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--orange)" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>
+            Expert Support
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-600);font-weight:600;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--teal)" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+            Secure Order
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     TABS: Description / Specs / Shipping
+═══════════════════════════════════ -->
+<section style="background:var(--gray-50);border-top:1px solid var(--gray-100);border-bottom:1px solid var(--gray-100);padding-bottom:60px;">
+  <div class="container">
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('desc', this)">Description</button>
+      <button class="tab-btn" onclick="showTab('specs', this)">Full Specifications</button>
+      <button class="tab-btn" onclick="showTab('shipping', this)">Delivery & Warranty</button>
+    </div>
+
+    <!-- Tab: Description -->
+    <div class="tab-panel active" id="tab-desc">
+      <div style="max-width:800px;">
+        {% if product.description %}
+          <div style="font-size:15px;color:var(--gray-700);line-height:1.85;white-space:pre-line;">{{ product.description }}</div>
+        {% else %}
+          <p style="color:var(--gray-500);font-size:15px;line-height:1.8;">
+            The <strong>{{ product.name }}</strong> is a
+            {% if product.condition == 'new' %}brand new{% else %}quality used{% endif %}
+            <strong>{{ product.horsepower }} HP</strong> outboard motor by
+            <strong>{{ product.brand.name }}</strong>.
+            It features a <strong>{{ product.get_shaft_length_display }}</strong> shaft,
+            <strong>{{ product.get_steering_display }}</strong> steering,
+            and a <strong>{{ product.get_starting_system_display }}</strong>.
+            This motor comes with a <strong>{{ product.warranty_text }}</strong>
+            and is delivered fully inspected and ready to run within
+            <strong>2–5 working days</strong> across Europe.
+          </p>
+        {% endif %}
+
+        {% if product.features_list %}
+        <div style="margin-top:28px;">
+          <h3 style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:16px;">What's Included / Key Features</h3>
+          <div class="feature-list">
+            {% for feature in product.features_list %}
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+              </div>
+              {{ feature }}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Tab: Full Specifications -->
+    <div class="tab-panel" id="tab-specs">
+      <div style="background:white;border-radius:var(--radius-lg);border:1px solid var(--gray-100);overflow:hidden;max-width:700px;box-shadow:var(--shadow-sm);">
+        <div style="padding:20px 24px;background:var(--navy);color:white;">
+          <h3 style="font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:18px;height:18px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z"/></svg>
+            Technical Specifications — {{ product.name }}
+          </h3>
+        </div>
+        <table class="specs-table">
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6Z"/></svg>
+              Brand
+            </td>
+            <td>{{ product.brand.name }}</td>
+          </tr>
+          {% if product.model_number %}
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5-3.9 19.5m-2.1-19.5-3.9 19.5"/></svg>
+              Model Number
+            </td>
+            <td>{{ product.model_number }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"/></svg>
+              Horsepower
+            </td>
+            <td><strong>{{ product.horsepower }} HP</strong></td>
+          </tr>
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5"/></svg>
+              Shaft Length
+            </td>
+            <td>{{ product.get_shaft_length_display }}</td>
+          </tr>
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0 0 21 18V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v12a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+              Steering Type
+            </td>
+            <td>{{ product.get_steering_display }}</td>
+          </tr>
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z"/></svg>
+              Starting System
+            </td>
+            <td>{{ product.get_starting_system_display }}</td>
+          </tr>
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></svg>
+              Fuel Type
+            </td>
+            <td>{{ product.get_fuel_type_display }}</td>
+          </tr>
+          <tr>
+            <td>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;color:var(--teal);"><path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z"/></svg>
+              Stroke
+            </td>
+            <td>{{ product.get_stroke_display }}</td>
+          </tr>
+          {% if product.cylinders %}
+          <tr>
+            <td>⚙ Cylinders</td>
+            <td>{{ product.cylinders }}</td>
+          </tr>
+          {% endif %}
+          {% if product.weight_kg %}
+          <tr>
+            <td>⚖ Weight</td>
+            <td>{{ product.weight_kg }} kg</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td>🔧 Power Trim & Tilt</td>
+            <td>{% if product.has_power_trim %}<span style="color:var(--green-dark);font-weight:700;">✓ Yes</span>{% else %}<span style="color:var(--gray-400);">No</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td>💪 High Thrust</td>
+            <td>{% if product.is_high_thrust %}<span style="color:var(--green-dark);font-weight:700;">✓ Yes</span>{% else %}<span style="color:var(--gray-400);">No</span>{% endif %}</td>
+          </tr>
+          <tr>
+            <td>📦 Condition</td>
+            <td>
+              {% if product.condition == 'new' %}
+                <span class="badge badge-new">NEW</span>
+              {% else %}
+                <span class="badge badge-used">USED</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% if product.year %}
+          <tr>
+            <td>📅 Year</td>
+            <td>{{ product.year }}</td>
+          </tr>
+          {% endif %}
+          {% if product.hours_used %}
+          <tr>
+            <td>🔩 Hours Used</td>
+            <td>{{ product.hours_used }} hours</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td>🛡 Warranty</td>
+            <td><strong style="color:var(--green-dark);">{{ product.warranty_text }}</strong></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: Delivery & Warranty -->
+    <div class="tab-panel" id="tab-shipping">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:860px;">
+
+        <div style="background:white;border-radius:var(--radius-lg);padding:28px;border:1px solid var(--gray-100);box-shadow:var(--shadow-sm);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+            <div style="width:44px;height:44px;background:rgba(30,64,175,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--blue)" style="width:22px;height:22px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>
+            </div>
+            <h3 style="font-size:17px;font-weight:700;color:var(--navy);">Delivery Information</h3>
+          </div>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              Delivered across Europe in <strong>2–5 working days</strong>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              Every motor is fully inspected before dispatch
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              Delivered ready-to-run — just mount and go
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              Secure professional packaging
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              Tracking number provided after dispatch
+            </div>
+          </div>
+        </div>
+
+        <div style="background:white;border-radius:var(--radius-lg);padding:28px;border:1px solid var(--gray-100);box-shadow:var(--shadow-sm);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+            <div style="width:44px;height:44px;background:rgba(34,197,94,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--green-dark)" style="width:22px;height:22px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+            </div>
+            <h3 style="font-size:17px;font-weight:700;color:var(--navy);">Warranty Details</h3>
+          </div>
+          <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px;text-align:center;">
+            <div style="font-size:28px;font-weight:900;color:var(--green-dark);">{{ product.warranty_text }}</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-top:4px;">on this motor</div>
+          </div>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              {% if product.condition == 'new' %}
+                New motors: up to 6 years (Suzuki: 10 years)
+              {% else %}
+                Used motors: 12 months warranty included
+              {% endif %}
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              Covers manufacturing defects
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg></div>
+              Expert technician support included
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     ORDER FORM
+═══════════════════════════════════ -->
+<section id="order" style="padding:60px 0;background:white;">
+  <div class="container">
+    <div style="max-width:780px;margin:0 auto;">
+
+      <div style="text-align:center;margin-bottom:36px;">
+        <span class="section-label">Place Your Order</span>
+        <h2 class="section-title">Order: {{ product.name }}</h2>
+        <p style="color:var(--gray-500);font-size:15px;max-width:520px;margin:0 auto;">
+          Fill in your details below. Our team will contact you within
+          <strong>1 business day</strong> to confirm your order and arrange payment &amp; delivery.
+        </p>
+      </div>
+
+      {% if show_order_form %}
+      <div class="alert alert-error" style="margin-bottom:20px;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg>
+        Please fill in all required fields correctly.
+      </div>
+      {% endif %}
+
+      <div class="order-card">
+
+        <!-- Header -->
+        <div class="order-card-header">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">You are ordering</div>
+              <div style="font-size:18px;font-weight:800;">{{ product.name }}</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:2px;">{{ product.brand.name }} · {{ product.horsepower }} HP · {{ product.get_condition_display }}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px;color:rgba(255,255,255,0.6);">Total Price</div>
+              <div style="font-size:32px;font-weight:900;color:white;">€{{ product.price }}</div>
+              {% if product.is_on_sale and product.original_price %}
+              <div style="font-size:13px;color:rgba(255,255,255,0.5);text-decoration:line-through;">€{{ product.original_price }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Form body -->
+        <div class="order-card-body">
+          <form method="POST" action="{% url 'place_order' product.slug %}" id="orderForm">
+            {% csrf_token %}
+
+            <!-- Section: Personal Details -->
+            <div style="margin-bottom:28px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--gray-100);">
+                <div style="width:28px;height:28px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">1</div>
+                <h3 style="font-size:15px;font-weight:700;color:var(--navy);">Personal Details</h3>
+              </div>
+              <div class="order-form-grid">
+                <div class="form-group">
+                  <label class="form-label">First Name <span>*</span></label>
+                  {{ order_form.first_name }}
+                  {% if order_form.first_name.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.first_name.errors.0 }}</span>
+                  {% endif %}
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name <span>*</span></label>
+                  {{ order_form.last_name }}
+                  {% if order_form.last_name.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.last_name.errors.0 }}</span>
+                  {% endif %}
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email Address <span>*</span></label>
+                  {{ order_form.email }}
+                  {% if order_form.email.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.email.errors.0 }}</span>
+                  {% endif %}
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number <span>*</span></label>
+                  {{ order_form.phone }}
+                  {% if order_form.phone.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.phone.errors.0 }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Delivery Address -->
+            <div style="margin-bottom:28px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--gray-100);">
+                <div style="width:28px;height:28px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">2</div>
+                <h3 style="font-size:15px;font-weight:700;color:var(--navy);">Delivery Address</h3>
+              </div>
+              <div class="order-form-grid">
+                <div class="form-group order-form-full">
+                  <label class="form-label">Street Address <span>*</span></label>
+                  {{ order_form.address }}
+                  {% if order_form.address.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.address.errors.0 }}</span>
+                  {% endif %}
+                </div>
+                <div class="form-group">
+                  <label class="form-label">City <span>*</span></label>
+                  {{ order_form.city }}
+                  {% if order_form.city.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.city.errors.0 }}</span>
+                  {% endif %}
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ZIP / Postal Code <span>*</span></label>
+                  {{ order_form.zip_code }}
+                  {% if order_form.zip_code.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.zip_code.errors.0 }}</span>
+                  {% endif %}
+                </div>
+                <div class="form-group order-form-full">
+                  <label class="form-label">Country <span>*</span></label>
+                  {{ order_form.country }}
+                  {% if order_form.country.errors %}
+                    <span style="color:var(--red);font-size:12px;">{{ order_form.country.errors.0 }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Payment -->
+            <div style="margin-bottom:28px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--gray-100);">
+                <div style="width:28px;height:28px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">3</div>
+                <h3 style="font-size:15px;font-weight:700;color:var(--navy);">Payment Preference</h3>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Preferred Payment Method <span>*</span></label>
+                {{ order_form.payment_method }}
+                {% if order_form.payment_method.errors %}
+                  <span style="color:var(--red);font-size:12px;">{{ order_form.payment_method.errors.0 }}</span>
+                {% endif %}
+                <span style="font-size:12px;color:var(--gray-400);margin-top:4px;display:block;">
+                  💡 Our team will contact you to confirm payment details. No payment is taken now.
+                </span>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div style="margin-bottom:28px;">
+              <div class="form-group">
+                <label class="form-label">Additional Notes (Optional)</label>
+                {{ order_form.notes }}
+              </div>
+            </div>
+
+            <!-- Price summary -->
+            <div style="background:var(--gray-50);border-radius:var(--radius);border:1px solid var(--gray-200);padding:20px;margin-bottom:24px;">
+              <div style="font-size:14px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">Order Summary</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:14px;color:var(--gray-600);">{{ product.name }}</span>
+                <span style="font-size:14px;font-weight:600;color:var(--navy);">€{{ product.price }}</span>
+              </div>
+              {% if product.is_on_sale and product.original_price %}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:13px;color:var(--green-dark);font-weight:600;">Discount savings</span>
+                <span style="font-size:13px;color:var(--green-dark);font-weight:600;">-€{{ product.savings_amount }}</span>
+              </div>
+              {% endif %}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:14px;color:var(--gray-600);">Delivery</span>
+                <span style="font-size:14px;color:var(--teal);font-weight:600;">To be confirmed</span>
+              </div>
+              <div style="height:1px;background:var(--gray-200);margin:12px 0;"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:16px;font-weight:700;color:var(--navy);">Motor Total</span>
+                <span style="font-size:24px;font-weight:900;color:var(--navy);">€{{ product.price }}</span>
+              </div>
+              <div style="font-size:12px;color:var(--gray-400);margin-top:6px;text-align:right;">
+                Final total (incl. delivery) confirmed by our team
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-secondary btn-lg btn-block" style="font-size:16px;padding:18px;">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:22px;height:22px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+              Place My Order — €{{ product.price }}
+            </button>
+
+            <p style="text-align:center;font-size:12px;color:var(--gray-400);margin-top:14px;line-height:1.6;">
+              🔒 Your information is safe. No payment is taken at this stage.<br/>
+              We will call or email you within <strong>1 business day</strong> to confirm everything.
+            </p>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     RELATED MOTORS
+═══════════════════════════════════ -->
+{% if related_products %}
+<section style="padding:60px 0;background:var(--gray-50);border-top:1px solid var(--gray-100);">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <span class="section-label">You May Also Like</span>
+        <h2 class="section-title" style="margin-bottom:0;">Related Motors</h2>
+      </div>
+      <a href="{% url 'product_list' %}?brand={{ product.brand.slug }}" class="btn btn-outline">
+        More from {{ product.brand.name }} →
+      </a>
+    </div>
+    <div class="related-grid">
+      {% for related in related_products %}
+      {% include 'store/partials/product_card.html' with product=related %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════
+     LIGHTBOX
+═══════════════════════════════════ -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:22px;height:22px;"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+  </button>
+  <img src="" alt="Product image" id="lightboxImg" onclick="event.stopPropagation()" />
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ── Image gallery switch ──
+  function switchImage(src, alt, thumbEl) {
+    const mainImg = document.getElementById('mainProductImage');
+    if (mainImg) {
+      mainImg.src = src;
+      mainImg.alt = alt;
+    }
+    document.querySelectorAll('.gallery-thumb').forEach(function(t) {
+      t.classList.remove('active');
+    });
+    if (thumbEl) thumbEl.classList.add('active');
+  }
+
+  // ── Lightbox ──
+  function openLightbox(src) {
+    const lb = document.getElementById('lightbox');
+    const img = document.getElementById('lightboxImg');
+    if (lb && img && src) {
+      img.src = src;
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeLightbox() {
+    const lb = document.getElementById('lightbox');
+    if (lb) {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+
+  // Close lightbox with Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // ── Tab system ──
+  function showTab(tabId, btnEl) {
+    // Hide all panels
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.remove('active');
+    });
+    // Deactivate all buttons
+    document.querySelectorAll('.tab-btn').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    // Show selected
+    const panel = document.getElementById('tab-' + tabId);
+    if (panel) panel.classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  // ── Auto-open order tab if #order in URL ──
+  if (window.location.hash === '#order') {
+    setTimeout(function() {
+      const orderSection = document.getElementById('order');
+      if (orderSection) {
+        orderSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 300);
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% load static %}
+
+<div class="product-card">
+
+  <!-- ── Image → clicks to detail page ── -->
+  <a href="{{ product.get_absolute_url }}"
+     class="product-card-image"
+     style="display:block;text-decoration:none;"
+     title="View {{ product.name }}">
+
+    {% if product.primary_image_url %}
+      <img
+        src="{{ product.primary_image_url }}"
+        alt="{{ product.name }} – {{ product.horsepower }}HP {{ product.brand.name }}"
+        loading="lazy"
+      />
+    {% else %}
+      <div class="no-image-placeholder">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+             stroke-width="1" stroke="currentColor"
+             style="width:44px;height:44px;color:var(--gray-400);">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159
+               m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909
+               m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5
+               H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z
+               m10.5-11.25h.008v.008h-.008V8.25Z
+               m.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/>
+        </svg>
+        <span style="font-size:12px;color:var(--gray-400);margin-top:4px;">
+          No image yet
+        </span>
+      </div>
+    {% endif %}
+
+    <!-- Badges -->
+    <div class="product-card-badges">
+      {% if product.is_on_sale %}
+        <span class="badge badge-sale">-{{ product.discount_percentage }}%</span>
+      {% endif %}
+      {% if product.condition == 'new' %}
+        <span class="badge badge-new">NEW</span>
+      {% else %}
+        <span class="badge badge-used">USED</span>
+      {% endif %}
+      {% if product.is_featured %}
+        <span class="badge badge-featured">⭐ Featured</span>
+      {% endif %}
+    </div>
+  </a>
+
+  <!-- ── Card body ── -->
+  <div class="product-card-body">
+
+    <div class="product-brand">{{ product.brand.name }}</div>
+
+    <h3 class="product-name">
+      <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+    </h3>
+
+    <!-- Spec pills -->
+    <div class="product-specs">
+      <span class="spec-pill">⚡ {{ product.horsepower }} HP</span>
+      <span class="spec-pill">
+        {% if product.shaft_length == 'short' %}📏 Short (15")
+        {% elif product.shaft_length == 'long' %}📏 Long (20")
+        {% else %}📏 XL (25")
+        {% endif %}
+      </span>
+      <span class="spec-pill">
+        {% if product.steering == 'tiller' %}🎮 Tiller
+        {% else %}🚢 Remote
+        {% endif %}
+      </span>
+      {% if product.year %}
+        <span class="spec-pill">📅 {{ product.year }}</span>
+      {% endif %}
+      {% if product.hours_used %}
+        <span class="spec-pill">🔩 {{ product.hours_used }}h</span>
+      {% endif %}
+      {% if product.has_power_trim %}
+        <span class="spec-pill"
+              style="background:rgba(30,64,175,0.08);color:var(--blue);">
+          ⬆ P.Trim
+        </span>
+      {% endif %}
+    </div>
+
+    <!-- Warranty -->
+    <div class="warranty-badge">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+           stroke-width="1.5" stroke="currentColor"
+           style="width:13px;height:13px;">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598
+             6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623
+             5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751
+             h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/>
+      </svg>
+      {{ product.warranty_text }}
+    </div>
+
+    <!-- Price row -->
+    <div class="product-price-row">
+      <div class="product-price">
+        <span style="font-size:11px;font-weight:600;text-transform:uppercase;
+                     color:var(--gray-400);letter-spacing:0.3px;">
+          FROM
+        </span>
+        <span class="price-current">€{{ product.price }}</span>
+        {% if product.is_on_sale and product.original_price %}
+          <span class="price-original">€{{ product.original_price }}</span>
+        {% endif %}
+      </div>
+      {% if product.is_on_sale %}
+        <span style="background:rgba(239,68,68,0.1);color:var(--red);
+                     font-size:11px;font-weight:700;padding:3px 8px;
+                     border-radius:9999px;">
+          Save €{{ product.savings_amount }}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Card footer ── -->
+  <div class="product-card-footer">
+    <a href="{{ product.get_absolute_url }}"
+       class="btn btn-primary btn-sm">
+      View Details
+    </a>
+    <a href="{{ product.get_absolute_url }}#order"
+       class="btn btn-secondary btn-sm">
+      Order Now
+    </a>
+  </div>
+
+</div>

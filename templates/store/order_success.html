@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed! – NauticMotors{% endblock %}
+
+{% block content %}
+
+<section style="min-height:70vh;display:flex;align-items:center;padding:60px 0;background:var(--gray-50);">
+  <div class="container">
+    <div style="max-width:620px;margin:0 auto;text-align:center;">
+
+      <!-- Success icon -->
+      <div style="width:90px;height:90px;background:rgba(34,197,94,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;border:3px solid rgba(34,197,94,0.3);">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--green-dark)" style="width:46px;height:46px;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+      </div>
+
+      <h1 style="font-size:clamp(26px,4vw,38px);font-weight:900;color:var(--navy);margin-bottom:12px;">
+        Order Received! 🎉
+      </h1>
+      <p style="font-size:17px;color:var(--gray-500);line-height:1.7;margin-bottom:32px;">
+        Thank you <strong>{{ order.first_name }}</strong>! Your order for
+        <strong>{{ order.product.name }}</strong> has been successfully placed.
+        Our team will contact you at <strong>{{ order.email }}</strong>
+        within <strong>1 business day</strong> to confirm everything.
+      </p>
+
+      <!-- Order details card -->
+      <div style="background:white;border-radius:var(--radius-lg);border:1px solid var(--gray-100);box-shadow:var(--shadow);overflow:hidden;margin-bottom:32px;text-align:left;">
+
+        <div style="background:var(--navy);padding:18px 24px;color:white;display:flex;align-items:center;gap:10px;">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:20px;height:20px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z"/>
+          </svg>
+          <span style="font-weight:700;">Order #{{ order.pk }} — Summary</span>
+        </div>
+
+        <div style="padding:24px;">
+          <table style="width:100%;font-size:14px;border-collapse:collapse;">
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;width:45%;">Motor</td>
+              <td style="padding:10px 0;font-weight:700;color:var(--navy);">{{ order.product.name }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Brand</td>
+              <td style="padding:10px 0;font-weight:600;">{{ order.product.brand.name }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Price</td>
+              <td style="padding:10px 0;font-weight:800;font-size:18px;color:var(--navy);">€{{ order.product_price_at_order }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Customer</td>
+              <td style="padding:10px 0;font-weight:600;">{{ order.full_name }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Email</td>
+              <td style="padding:10px 0;">{{ order.email }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Phone</td>
+              <td style="padding:10px 0;">{{ order.phone }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Delivery Address</td>
+              <td style="padding:10px 0;">{{ order.address }}, {{ order.city }}, {{ order.zip_code }}, {{ order.country }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--gray-100);">
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Payment Method</td>
+              <td style="padding:10px 0;">{{ order.get_payment_method_display }}</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 0;color:var(--gray-500);font-weight:600;">Status</td>
+              <td style="padding:10px 0;">
+                <span style="background:rgba(249,115,22,0.1);color:var(--orange);font-size:12px;font-weight:700;padding:4px 10px;border-radius:9999px;">
+                  ⏳ Pending — Awaiting Contact
+                </span>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- What happens next -->
+      <div style="background:white;border-radius:var(--radius-lg);border:1px solid var(--gray-100);padding:28px;margin-bottom:32px;text-align:left;box-shadow:var(--shadow-sm);">
+        <h3 style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:18px;display:flex;align-items:center;gap:8px;">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="var(--blue)" style="width:20px;height:20px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+          What Happens Next?
+        </h3>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:32px;height:32px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">1</div>
+            <div>
+              <div style="font-weight:700;color:var(--navy);margin-bottom:2px;">We receive your order</div>
+              <div style="font-size:13px;color:var(--gray-500);">Your order is now in our system and being reviewed by our team.</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:32px;height:32px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">2</div>
+            <div>
+              <div style="font-weight:700;color:var(--navy);margin-bottom:2px;">We contact you (within 1 business day)</div>
+              <div style="font-size:13px;color:var(--gray-500);">Our team will call or email you at <strong>{{ order.email }}</strong> to confirm the order and discuss payment & delivery details.</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:32px;height:32px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">3</div>
+            <div>
+              <div style="font-weight:700;color:var(--navy);margin-bottom:2px;">Payment & dispatch</div>
+              <div style="font-size:13px;color:var(--gray-500);">Once payment is confirmed, your motor is prepared and dispatched within 1–2 working days.</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="width:32px;height:32px;background:var(--green-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">4</div>
+            <div>
+              <div style="font-weight:700;color:var(--navy);margin-bottom:2px;">Delivery (2–5 working days)</div>
+              <div style="font-size:13px;color:var(--gray-500);">Your motor arrives fully inspected and ready to run. Enjoy the water! 🚤</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:18px;height:18px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+          Continue Browsing
+        </a>
+        <a href="https://wa.me/237683524844?text=Hello!%20I%20just%20placed%20order%20%23{{ order.pk }}%20for%20{{ order.product.name|urlencode }}.%20I%20would%20like%20to%20follow%20up." target="_blank" class="btn btn-lg" style="background:#25d366;color:white;border-color:#25d366;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          Follow Up on WhatsApp
+        </a>
+        <a href="{% url 'contact' %}" class="btn btn-outline btn-lg">
+          Contact Us
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

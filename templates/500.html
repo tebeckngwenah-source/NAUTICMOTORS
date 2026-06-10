@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Server Error – NauticMotors{% endblock %}
+
+{% block content %}
+<section style="min-height:70vh;display:flex;align-items:center;
+                padding:60px 0;background:var(--gray-50);">
+  <div class="container">
+    <div style="max-width:520px;margin:0 auto;text-align:center;">
+      <div style="font-size:48px;margin-bottom:20px;">🔧</div>
+      <h1 style="font-size:clamp(22px,3vw,32px);font-weight:800;
+                 color:var(--navy);margin-bottom:12px;">
+        Something Went Wrong
+      </h1>
+      <p style="font-size:16px;color:var(--gray-500);line-height:1.7;
+                margin-bottom:32px;">
+        Our engine needs a quick service! We're aware of the issue
+        and working on a fix. Please try again in a few minutes.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="{% url 'home' %}" class="btn btn-primary btn-lg">
+          Back to Homepage
+        </a>
+        <a href="https://wa.me/237683524844" target="_blank"
+           class="btn btn-lg"
+           style="background:#25d366;color:white;border-color:#25d366;">
+          Contact Support
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
